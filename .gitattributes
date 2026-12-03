@@ -1,0 +1,19 @@
+# Text files are stored with LF; git detects binaries itself.
+* text=auto eol=lf
+
+# Model deliverables and pipeline evidence are binary or very large (a rigged character's mesh
+# dump is ~5 MB of JSON, a textured GLB tens of MB), so they live in Git LFS.
+# Small JSON that is worth diffing (model.json, specs, state, exports/manifest.json) stays in git.
+models/**/*.glb   filter=lfs diff=lfs merge=lfs -text
+models/**/*.gltf  filter=lfs diff=lfs merge=lfs -text
+models/**/*.fbx   filter=lfs diff=lfs merge=lfs -text
+models/**/*.obj   filter=lfs diff=lfs merge=lfs -text
+models/**/*.stl   filter=lfs diff=lfs merge=lfs -text
+models/**/*.ply   filter=lfs diff=lfs merge=lfs -text
+models/**/*.usdz  filter=lfs diff=lfs merge=lfs -text
+models/**/*.png   filter=lfs diff=lfs merge=lfs -text
+models/**/*.jpg   filter=lfs diff=lfs merge=lfs -text
+models/**/*.jpeg  filter=lfs diff=lfs merge=lfs -text
+models/**/*.webp  filter=lfs diff=lfs merge=lfs -text
+models/**/meshes*.json       filter=lfs diff=lfs merge=lfs -text
+models/**/mesh-manifest.json filter=lfs diff=lfs merge=lfs -text

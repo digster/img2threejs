@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Upstream checkouts — reproducible via `npm run setup` (pinned in scripts/setup.sh).
+# studio/ is its own git repo and accumulates your demos; /make-model snapshots each factory into models/<id>/.
+vendor/
+studio/
+
+# The skill link points into vendor/; setup.sh recreates it.
+.claude/skills/img2threejs
+
+# Machine-specific Claude Code settings (absolute IMG2THREEJS_SHOWCASE_ROOT)
+.claude/settings.local.json
+
+# Export runner scratch output when run without --output
+export-validation/
+
+# Env and OS noise
+.env
+.env.local
+.DS_Store
+__pycache__/
+*.pyc
+
+# Playwright artefacts if a test run ever writes them
+test-results/
+playwright-report/
+
+# Logs
+*.log

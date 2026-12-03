@@ -1,0 +1,23 @@
+{
+  "name": "img2threejs-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local workspace for turning reference images into procedural three.js models with the img2threejs Claude Code skill, and exporting them to GLB/glTF/OBJ/STL/PLY/USDZ/FBX.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "studio": "cd studio && ./node_modules/.bin/vite --host 127.0.0.1 --port 5173 --strictPort",
+    "new-model": "node scripts/new-model.mjs",
+    "export": "node scripts/export-model.mjs",
+    "mesh-buffers": "node scripts/export-mesh-buffers.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:forge": "cd vendor/img2threejs && IMG2THREEJS_SHOWCASE_ROOT=\"$INIT_CWD/studio\" python3 -m unittest discover -s forge/tests -p 'test_*.py'"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
