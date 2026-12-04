@@ -77,6 +77,16 @@ into this folder, so the default home was kept.
   it, and only moves it to `STUDIO_REF` when the tree is clean.
 - Script logs go to stderr through `scripts/lib/log.mjs` (`LOG_LEVEL`); stdout carries machine output
   (the export runner's PASS/FAIL lines and the `new-model` JSON).
+- `models/<id>/` is git-ignored local working space; only `models/README.md` is tracked.
+- Model-specific tooling lives in `models/<id>/tools/`, not in `scripts/`. On the machine that made
+  it, `models/moss-bear/tools/` (local, untracked) is the reference set: `author_spec.py` writes the spec from the starter, `sync_spec.py` carries
+  measured decisions into a spec that already has reviews, `capture.mjs` renders square review views
+  straight from the viewer's renderer, `run_gates.sh` runs every deterministic gate for one pass,
+  `record_pass.py` records a reviewed pass in checklist order, and `verify_fbx.py` re-imports the
+  FBX in Blender. Promote a helper to `scripts/` only once a second model needs it.
+- A hand-refined factory is the live artifact; the generator's output for each pass is kept in
+  `models/<id>/generated/` as evidence. Decisions found while refining go back into the spec
+  (`measuredDecisions`), so the TypeScript is never their only copy.
 
 ## Workflows
 
@@ -105,6 +115,9 @@ into this folder, so the default home was kept.
   `scripts/export-mesh-buffers.mjs` replaces both. It loads the capture route in headless Chromium,
   reads `window.__IMG2THREEJS_VIEWER__.explodeRoot` (the model root the studio uses for parts),
   snapshots every real mesh in one synchronous call so an animating model gives a consistent
-  frame, then pulls the meshes one `page.evaluate` at a time and streams them to disk. The in-page
+  frame, then pulls the meshes one `page.evaluate` at a time and streams them to disk. World-space
+  entries also carry vertex `normals` (inverse-transpose of `matrixWorld`; omitted for skinned
+  meshes), because `self_intersection.py` otherwise falls back to centroid directions and reports
+  false fold-throughs on concave meshes. The in-page
   worker (`lib/mesh-buffers.mjs#meshBufferPage`) must stay self-contained: Playwright ships only
   its source text.

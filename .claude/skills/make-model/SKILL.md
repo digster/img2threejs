@@ -79,7 +79,8 @@ studio if none is running), snapshots every mesh in one frame, and names meshes 
 path (`Root/arm__pivot/Arm`). Name meshes in the factory: unnamed ones become `mesh#2`-style
 names that can shift between the freeze and the verify.
 
-`studio/` is git-ignored, so after every recorded pass refresh the tracked snapshot:
+`studio/` is git-ignored, so after every recorded pass refresh the local snapshot (model folders
+are git-ignored too; never commit model work):
 `cp studio/src/demos/<id>/create<Pascal>Model.ts models/<id>/`.
 
 Rendering for each pass: reload the capture URL, wait for the ready flag, screenshot into
@@ -121,6 +122,20 @@ Known gaps — state them to the user instead of working around them silently:
   or unnamed objects before suspecting the geometry. Never re-freeze to make verify pass.
 - **`rig-gates` reports `error` on 4 of its 12 checks** because those checks have no input producer
   upstream yet. The gate is non-blocking. Report those as unevaluated, never as passed.
+
+## Gaps seen on real models (img2threejs v2.0.1)
+
+Details and fixes are in `LEARNINGS.md`. The `models/moss-bear/tools/` paths are local working
+files (untracked); copy them into a new model's `tools/` if they exist on this machine. In short:
+
+- Reference not on white: cut it out onto white first (see `models/moss-bear/tools/isolate_reference.py`).
+- Review captures: render square from the viewer's renderer (`models/moss-bear/tools/capture.mjs`);
+  canvas screenshots on the capture route include the demo panel.
+- Tier 1's per-part colour check cannot pass small dark parts (eyes, mouths). Run the reference
+  as a control; if it fails too, report the gate limit and `stop` instead of bending recipes.
+- `textureless` materials also need `qualityTier: "utility"` to get past the material-pass gate.
+- Name one mesh per spec component; attach details with `userData.explodeWithParent`.
+- No canvas alpha cut-outs in exported looks (black RGB under transparent texels).
 
 ## 4. Finish
 

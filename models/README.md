@@ -13,5 +13,10 @@ img2threejs pipeline from inside the folder, so everything the pipeline writes l
 | `create<Pascal>Model.ts` | snapshot of the finished factory (the live copy is in `studio/src/demos/<id>/`) |
 | `meshes*.json`, `mesh-manifest.json` | mesh buffer dumps for the rig parity and self-intersection gates |
 | `exports/` | `<id>.glb/.gltf/.obj/.stl/.ply/.usdz/.fbx` and `manifest.json` |
+| `reference-isolated.png` | (optional) the reference cut out onto white, when its backdrop is not white; the pixel gates compare against it |
+| `generated/` | the factory `generate_threejs_factory.py` emitted for each pass, kept as evidence when the live factory is hand-refined |
+| `reviews/` | one JSON per reviewed pass (scores, decision, fixes), fed to `tools/record_pass.py` |
+| `tools/` | model-specific helpers: spec authoring/sync, capture, gate runner, review recorder, FBX check |
 
-Images, exports and mesh dumps are stored in Git LFS (see `.gitattributes`).
+Model folders are git-ignored: they are local working space and are not committed. Only this
+README is tracked. The LFS rules in `.gitattributes` still apply if a model file is force-added.

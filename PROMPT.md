@@ -21,3 +21,15 @@ yes, install the character plugin
 ## 2026-12-03 (3)
 
 Yes, and I have also initialized a Git repository so you can set it up properly as well.
+
+## 2026-12-04
+
+[image: a fuzzy chartreuse chubby bear-like plush creature with a fern sprout, moss patches, sleepy eyes and a waving arm, on a salmon background]
+
+Create a 3D model of this in fbx format.
+
+## 2026-12-04 (2)
+
+Understand that we'll be working on a lot of models. Not everything needs to be committed. Commit just the learning files and other core repo things. Do not commit any model-related work.
+
+Knowing this, confirm the files that you will be excluding or committing and then commit.

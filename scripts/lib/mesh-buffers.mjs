@@ -29,7 +29,11 @@ export const SPACES = ['local', 'world'];
  *           not see posing, and must see any real buffer edit (rig_mesh_parity.py contract).
  *   world — rendered vertex positions (morphs + skinning via getVertexPosition) times
  *           matrixWorld, as [[x,y,z]], with flat triangle `indices`; InstancedMesh instances are
- *           expanded. This is the self_intersection.py input shape.
+ *           expanded. This is the self_intersection.py input shape. Vertex `normals` ride along
+ *           (inverse-transpose of matrixWorld) so the gate steps along the real surface normal;
+ *           without them it falls back to (vertex - centroid), which points INTO concave surfaces
+ *           and reports false fold-throughs. Skinned meshes omit normals: the bind-pose normal
+ *           buffer does not describe the posed surface, and a wrong normal is worse than none.
  *
  * Mesh names are '/'-joined paths of object names from the model root, so they stay stable when
  * rigging adds bones; unnamed objects become 'mesh' / 'node' and repeats get '#2', '#3'… in
@@ -110,6 +114,8 @@ export function meshBufferPage(request) {
     indices = indices.slice(0, indices.length - (indices.length % 3));
     const Vector = node.position.constructor; // THREE.Vector3 without needing the THREE global
     const v = new Vector();
+    const n = new Vector();
+    const normal = node.isSkinnedMesh ? null : attributes.normal;
     const instances = node.isInstancedMesh ? node.count : 1;
     const instanceMatrix = node.isInstancedMesh ? new node.matrixWorld.constructor() : null;
     const name = unique(path);
@@ -119,14 +125,23 @@ export function meshBufferPage(request) {
         instanceMatrix.premultiply(node.matrixWorld);
       }
       const matrix = instanceMatrix || node.matrixWorld;
+      // Normals transform by the inverse-transpose so non-uniform scale keeps them perpendicular.
+      const normalMatrix = normal ? matrix.clone().invert().transpose() : null;
       const vertices = new Array(position.count);
+      const normals = normal ? new Array(position.count) : null;
       for (let i = 0; i < position.count; i += 1) {
         if (typeof node.getVertexPosition === 'function') node.getVertexPosition(i, v);
         else v.fromBufferAttribute(position, i);
         v.applyMatrix4(matrix);
         vertices[i] = [v.x, v.y, v.z];
+        if (normals) {
+          n.fromBufferAttribute(normal, i).transformDirection(normalMatrix);
+          normals[i] = [n.x, n.y, n.z];
+        }
       }
-      entries.push({ name: instances > 1 ? `${name}@${k}` : name, vertices, indices });
+      const entry = { name: instances > 1 ? `${name}@${k}` : name, vertices, indices };
+      if (normals) entry.normals = normals;
+      entries.push(entry);
     }
   }
 

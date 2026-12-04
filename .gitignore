@@ -1,6 +1,11 @@
 # Dependencies
 node_modules/
 
+# Model working folders stay local: specs, state, renders and exports pile up fast and are
+# rebuilt per model. Only workspace code, skills and docs are committed (models/README.md stays).
+models/*
+!models/README.md
+
 # Upstream checkouts — reproducible via `npm run setup` (pinned in scripts/setup.sh).
 # studio/ is its own git repo and accumulates your demos; /make-model snapshots each factory into models/<id>/.
 vendor/

@@ -12,6 +12,8 @@ import { defaultOutName, meshBufferPage, payloadHeader } from '../scripts/lib/me
 class Vec {
   constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
   applyMatrix4(m) { this.x += m.t[0]; this.y += m.t[1]; this.z += m.t[2]; return this; }
+  // Translation-only fakes: a direction ignores translation, so it only renormalises.
+  transformDirection() { const l = Math.hypot(this.x, this.y, this.z) || 1; this.x /= l; this.y /= l; this.z /= l; return this; }
   fromBufferAttribute(attr, i) {
     [this.x, this.y, this.z] = [attr.array[i * 3], attr.array[i * 3 + 1], attr.array[i * 3 + 2]];
     return this;
@@ -20,6 +22,9 @@ class Vec {
 class Mat {
   constructor(t = [0, 0, 0]) { this.t = [...t]; }
   premultiply(m) { this.t = this.t.map((v, i) => v + m.t[i]); return this; }
+  clone() { return new Mat(this.t); }
+  invert() { this.t = this.t.map((v) => -v); return this; }
+  transpose() { return this; }
 }
 const attr = (values, itemSize, Type = Float32Array) => ({ array: Type.from(values), itemSize, count: values.length / itemSize });
 
@@ -134,6 +139,23 @@ describe('meshBufferPage world space', () => {
     assert.deepEqual(entry.vertices, [[10, 0, 0], [11, 0, 0], [10, 1, 0]]);
     assert.deepEqual(entry.indices, [0, 1, 2]);
     assert.equal(entry.attributes, undefined);
+  });
+
+  it('emits world-space vertex normals so self_intersection does not fall back to centroids', () => {
+    // Regression: without normals the gate steps along (vertex - centroid), which points INTO the
+    // mesh on any concave surface (a cupped ear, a curved tube) and reports false fold-throughs.
+    stage(group('lantern', [mesh('body', { offset: [10, 0, 0] })]));
+    meshBufferPage({ op: 'snapshot', space: 'world' });
+    const [entry] = readAll(1);
+    assert.deepEqual(entry.normals, [[0, 0, 1], [0, 0, 1], [0, 0, 1]], 'normals ignore translation');
+    assert.equal(entry.normals.length, entry.vertices.length);
+  });
+
+  it('omits normals for skinned meshes, whose drawn normals the bind-pose buffer does not describe', () => {
+    const skinned = Object.assign(mesh('arm'), { isSkinnedMesh: true });
+    stage(group('rig', [skinned]));
+    meshBufferPage({ op: 'snapshot', space: 'world' });
+    assert.equal(readAll(1)[0].normals, undefined);
   });
 
   it('synthesises indices for non-indexed geometry', () => {

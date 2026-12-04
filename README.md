@@ -55,7 +55,7 @@ npm run setup                                           # bootstrap / repair (id
 npm run new-model -- <id> <image> [--title "T"] [--class object|character]
 npm run studio                                          # http://127.0.0.1:5173/#/demo/<id>
 npm run export -- <id> [--formats glb,gltf,obj,stl,ply,usdz,fbx]
-npm run mesh-buffers -- <id> [--space local|world] [--out meshes.json]   # raw mesh data for gates
+npm run mesh-buffers -- <id> [--space local|world] [--out meshes.json]   # raw mesh data (+ world normals) for gates
 npm test                                                # workspace tests
 npm run test:forge                                      # upstream img2threejs suite (~1,400 tests)
 ```
@@ -95,6 +95,12 @@ Looks made with custom shader code (`onBeforeCompile`, `ShaderMaterial`, post-pr
 in the studio but are lost in every format. `/make-model` steers Claude towards standard PBR
 materials for this reason.
 
+Avoid alpha cut-outs made from canvas textures in anything you export. A canvas stores
+premultiplied alpha, so every fully transparent texel is written to the PNG as black. Filtering
+then bleeds black into the cut-out's edges, and an engine that ignores alpha (common on FBX import)
+shows the black outright. Keep alpha-tested looks (fur shells, leaf cards) opt-in for live three.js
+use only.
+
 ## Plugins
 
 Upstream plugins come through a separate `img2` harness. Unlike the base skill, the harness is
@@ -127,16 +133,18 @@ img2 remove character         # unlink everywhere; checkout moves to ~/.img2/bac
 
 ## Version control
 
-- **Tracked:** workspace code, skills, docs, and every `models/<id>/` folder (spec, state, review
-  history, factory snapshot, renders, exports).
-- **Ignored:** `vendor/` and `studio/` (pinned checkouts; `npm run setup` rebuilds them),
+- **Tracked:** workspace code, tests, skills and docs (README, ARCHITECTURE, LEARNINGS, PROMPT,
+  `memory/`), plus `models/README.md`.
+- **Ignored:** every `models/<id>/` folder (spec, state, renders, exports, per-model tools). Model
+  work is local; carry anything reusable out of it into `scripts/` or the docs before committing.
+  Also ignored: `vendor/` and `studio/` (pinned checkouts; `npm run setup` rebuilds them),
   `node_modules/`, and `.claude/settings.local.json` (machine-specific path).
-- **Git LFS** stores images, export formats and mesh dumps (see `.gitattributes`). This repo's LFS
-  hooks are installed. On a fresh clone run `git lfs install` once if it isn't set up globally.
-- **Gap:** the live factory and registry entry live in the ignored `studio/`. `/make-model` copies
-  the factory into `models/<id>/` after every pass. A fresh clone has those snapshots, but re-adding
-  them to the studio is manual for now: `new-model` with a new id, then copy the snapshot over its
-  placeholder.
+- **Git LFS** rules for model images, exports and mesh dumps stay in `.gitattributes`, so a model
+  you deliberately add with `git add -f models/<id>/...` still goes to LFS. This repo's LFS hooks
+  are installed. On a fresh clone run `git lfs install` once if it isn't set up globally.
+- **Consequence:** a model's spec, renders and factory snapshot exist only on the machine that
+  made it (the live factory also sits in the ignored `studio/`). Back up `models/` separately if
+  you need it elsewhere.
 
 ## Updating
 
